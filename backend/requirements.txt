@@ -1,0 +1,11 @@
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+python-dotenv>=1.0.0
+python-multipart>=0.0.6
+pydantic>=2.5.0
+openai>=1.101.0
+pymupdf>=1.26.0
+PyPDF2>=3.0.1
+tiktoken>=0.11.0
+pyyaml>=6.0.2
+litellm>=1.62.0
