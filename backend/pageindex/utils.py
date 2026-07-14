@@ -18,27 +18,31 @@ import litellm
 
 # LiteLLM supports 100+ providers automatically via env variables.
 # Set the model using the LLM_MODEL env var, e.g.:
-#   openai/gpt-4o  → requires OPENAI_API_KEY
-#   anthropic/claude-3-5-sonnet-20241022 → requires ANTHROPIC_API_KEY
-#   gemini/gemini-1.5-pro → requires GEMINI_API_KEY
+#   openai/gpt-4o-mini          → requires OPENAI_API_KEY
+#   gemini/gemini-2.0-flash      → requires GEMINI_API_KEY
 #   groq/llama-3.1-70b-versatile → requires GROQ_API_KEY
-#   blackboxai/moonshotai/kimi-k2.6 → requires BLACKBOX_API_KEY
+#   anthropic/claude-3-5-sonnet  → requires ANTHROPIC_API_KEY
 # See: https://docs.litellm.ai/docs/providers
-DEFAULT_MODEL = os.getenv("LLM_MODEL", "blackboxai/moonshotai/kimi-k2.6")
-
-# For Blackbox AI (current default), set BLACKBOX_API_KEY in .env
-# LiteLLM will pick it up automatically.
-litellm.api_base = os.getenv("LLM_API_BASE", None)
+#
+# NOTE: do NOT cache this as a module-level constant — always call
+# os.getenv() at request time so Settings UI changes take effect instantly.
+_FALLBACK_MODEL = "gemini/gemini-2.0-flash"
 
 def _make_litellm_request(prompt, model=None, chat_history=None):
-    """Universal LLM request via LiteLLM — supports OpenAI, Anthropic, Gemini, Groq, Blackbox, Ollama, and more."""
-    resolved_model = model or DEFAULT_MODEL
+    """Universal LLM request via LiteLLM — supports OpenAI, Anthropic, Gemini, Groq, Blackbox, Ollama, and more.
+    
+    The model is resolved at call time (not import time) so that changes made
+    via the Settings UI or .env are picked up immediately without a restart.
+    """
+    # Always read from env at call time — never use a cached module-level value
+    resolved_model = model or os.getenv("LLM_MODEL") or _FALLBACK_MODEL
     messages = []
     if chat_history:
         messages.extend(chat_history)
     messages.append({"role": "user", "content": prompt})
 
     kwargs = {"model": resolved_model, "messages": messages}
+    # Re-read these at call time too so Settings UI changes apply immediately
     if os.getenv("LLM_API_BASE"):
         kwargs["api_base"] = os.getenv("LLM_API_BASE")
     if os.getenv("LLM_API_KEY"):

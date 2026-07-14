@@ -11,7 +11,9 @@ from ..services.filesystem_service import FilesystemService
 class PageIndexService:
     def __init__(self, fs: FilesystemService):
         self.fs = fs
-        self.model = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
+        # LLM_MODEL supports any LiteLLM provider string, e.g.:
+        #   openai/gpt-4o-mini, gemini/gemini-1.5-pro, groq/llama-3.1-70b-versatile, ollama/llama3
+        self.model = os.environ.get("LLM_MODEL") or os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
 
     def build_index(self, doc_id: str) -> DocumentTree:
         """
@@ -34,9 +36,9 @@ class PageIndexService:
             self.fs.save_meta(doc_id, meta)
 
         try:
-            # Environment variables (OPENAI_API_KEY, OPENAI_BASE_URL, CHATGPT_API_KEY)
-            # are already set in .env and loaded by python-dotenv in the pageindex utils module.
-            # Import the vendored PageIndex module
+            # LiteLLM env vars (LLM_MODEL, LLM_API_KEY, LLM_API_BASE, plus provider-specific
+            # keys like GEMINI_API_KEY, GROQ_API_KEY, ANTHROPIC_API_KEY, OPENAI_API_KEY)
+            # are loaded from .env by python-dotenv in the pageindex utils module.
             from backend.pageindex.page_index import page_index
 
             raw_tree = page_index(

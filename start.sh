@@ -18,6 +18,9 @@ trap cleanup EXIT INT TERM
 
 # --- Backend (FastAPI on :8000) ---
 echo "Starting backend..."
+# Kill any stale process still holding port 8000 (e.g. from a previous run)
+fuser -k 8000/tcp 2>/dev/null || true
+sleep 0.5
 (
     source backend/venv/bin/activate
     uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000

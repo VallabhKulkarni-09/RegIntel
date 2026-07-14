@@ -63,3 +63,43 @@ export const qaApi = {
       })
       .then((r) => r.data),
 }
+
+export const configApi = {
+  get: () =>
+    api
+      .get<{
+        llm_model: string
+        provider: string
+        api_key_configured: boolean
+        api_base: string | null
+      }>('/config')
+      .then((r) => r.data),
+
+  update: (payload: {
+    llm_model: string
+    api_key?: string
+    api_base?: string
+  }) =>
+    api
+      .post<{
+        llm_model: string
+        provider: string
+        api_key_configured: boolean
+        api_base: string | null
+      }>('/config', payload)
+      .then((r) => r.data),
+
+  providers: () =>
+    api
+      .get<{
+        providers: Array<{
+          id: string
+          label: string
+          default_model: string
+          key_env_var: string | null
+          needs_api_key: boolean
+        }>
+      }>('/config/providers')
+      .then((r) => r.data),
+}
+
